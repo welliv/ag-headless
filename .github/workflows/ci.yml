@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  sanity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: shellcheck
+        if: hash('shellcheck') != ''
+        run: shellcheck scripts/verify.sh
+
+      - name: markdown links (optional)
+        if: hash('markdown-link-check') != ''
+        run: |
+          npm i -g markdown-link-check
+          find . -name '*.md' -exec markdown-link-check {} \;
+
+      - name: docs/scripts sanity
+        run: |
+          bash -n scripts/verify.sh
+          grep -R "TODO\|FIXME\|XXX" --include='*.md' --include='*.sh' . || true
+          test -f docs/INDEX.md
+          for f in docs/*.md; do
+            grep -q "^# " "$f" || { echo "missing H1 in $f" >&2; exit 1; }
+          done

@@ -1,0 +1,26 @@
+[Unit]
+Description=Antigravity headless server (language_server --standalone + agy-server)
+Documentation=https://github.com/AFSlayer/antigravity-server
+After=network.target
+
+[Service]
+# Password is stored hashed in /root/.agi-remote/credentials.json (set via
+# `printf 'pw' \| agy-server passwd --stdin`). Change it with the same command.
+Environment=AGY_PUBLIC_URL=https://ag.your-domain.example
+Environment=AGY_PORT=8765
+
+# Standalone mode = full Antigravity UI web app served on loopback (127.0.0.1).
+ExecStart=/usr/local/bin/agy-server serve \
+  --public-url https://ag.your-domain.example \
+  --port 8765 \
+  --language-server /opt/antigravity/Antigravity-x64/resources/bin/language_server \
+  --workspace-root /root/ag-workspace \
+  --bind 127.0.0.1
+
+Restart=always
+RestartSec=10
+PrivateTmp=true
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target
